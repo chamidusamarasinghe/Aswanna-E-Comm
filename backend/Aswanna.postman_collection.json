@@ -1,0 +1,480 @@
+{
+  "info": {
+    "name": "Aswanna API",
+    "description": "Run the requests from top to bottom. The farmer gets id 1 and the buyer id 2, assuming the database starts empty. POST/PUT/PATCH/DELETE send X-API-KEY automatically (collection Auth tab).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-KEY",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{apiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "apiKey",
+      "value": "aswanna-secret-key-2026"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "partyId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Login (JWT)",
+      "auth": {
+        "type": "noauth"
+      },
+      "item": [
+        {
+          "name": "Register with password (farmer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Save the token so the \"Logged-in\" requests can use it",
+                  "const data = pm.response.json();",
+                  "if (data.token) { pm.collectionVariables.set(\"token\", data.token); pm.collectionVariables.set(\"partyId\", data.party.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nimal Bandara\",\n  \"email\": \"nimal@example.com\",\n  \"phone\": \"0711111111\",\n  \"role\": \"FARMER\",\n  \"districtHub\": \"Dambulla\",\n  \"password\": \"demo123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Save the token so the \"Logged-in\" requests can use it",
+                  "const data = pm.response.json();",
+                  "if (data.token) { pm.collectionVariables.set(\"token\", data.token); pm.collectionVariables.set(\"partyId\", data.party.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nimal@example.com\",\n  \"password\": \"demo123\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Parties",
+      "item": [
+        {
+          "name": "Register farmer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sunil Perera\",\n  \"email\": \"sunil.farmer@example.com\",\n  \"phone\": \"0771234567\",\n  \"role\": \"FARMER\",\n  \"districtHub\": \"Nuwara Eliya\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register buyer (HORECA)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Galle Face Hotel Kitchen\",\n  \"email\": \"buyer.hotel@example.com\",\n  \"phone\": \"0112345678\",\n  \"role\": \"HORECA_BUYER\",\n  \"districtHub\": \"Colombo\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List all parties",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/parties"
+          }
+        },
+        {
+          "name": "List farmers only",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/parties?role=FARMER"
+          }
+        },
+        {
+          "name": "Get party by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/parties/1"
+          }
+        },
+        {
+          "name": "Edit profile (needs login token)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nimal Bandara\",\n  \"phone\": \"0712222222\",\n  \"districtHub\": \"Dambulla\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Change password (needs login token)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"demo123\",\n  \"newPassword\": \"demo456\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Harvest batches",
+      "item": [
+        {
+          "name": "Create batch",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/batches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cropName\": \"Carrot\",\n  \"variety\": \"Nantes\",\n  \"qualityGrade\": \"GRADE_A\",\n  \"estimatedYieldKg\": 500,\n  \"pricePerKg\": 180.00,\n  \"expectedHarvestDate\": \"2027-03-15\",\n  \"districtHub\": \"Nuwara Eliya\",\n  \"farmerId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "List batches",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/batches"
+          }
+        },
+        {
+          "name": "Search batches (crop, hub, maxPrice)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/batches?crop=Carrot&hub=Nuwara Eliya&maxPrice=200"
+          }
+        },
+        {
+          "name": "Get batch by id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/batches/1"
+          }
+        },
+        {
+          "name": "Update batch",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/batches/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cropName\": \"Carrot\",\n  \"variety\": \"Nantes\",\n  \"qualityGrade\": \"GRADE_A\",\n  \"estimatedYieldKg\": 600,\n  \"pricePerKg\": 175.50,\n  \"expectedHarvestDate\": \"2027-03-20\",\n  \"districtHub\": \"Nuwara Eliya\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete batch (only if no contracts)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/batches/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Forward contracts",
+      "item": [
+        {
+          "name": "Create contract",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/contracts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"batchId\": 1,\n  \"buyerId\": 2,\n  \"contractedKg\": 100\n}"
+            }
+          }
+        },
+        {
+          "name": "List contracts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/contracts"
+          }
+        },
+        {
+          "name": "List contracts by buyer",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/contracts?buyerId=2"
+          }
+        },
+        {
+          "name": "Confirm contract",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/contracts/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractStatus\": \"CONFIRMED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Mark delivered",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/contracts/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractStatus\": \"DELIVERED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel contract",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/contracts/1/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contractStatus\": \"CANCELLED\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get contract by id (details + timeline)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/contracts/1"
+          }
+        },
+        {
+          "name": "List contracts on a farmer's harvests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/contracts?farmerId=1"
+          }
+        },
+        {
+          "name": "Pay deposit (escrow)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/contracts/1/payment",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"paymentStatus\": \"DEPOSIT_PAID\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Rate the farmer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/contracts/1/rating",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"stars\": 5,\n  \"comment\": \"Fresh and on time.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Notifications (login token)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{token}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "My notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/notifications"
+          }
+        },
+        {
+          "name": "Unread count",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/notifications/unread-count"
+          }
+        },
+        {
+          "name": "Mark one as read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/notifications/1/read"
+          }
+        },
+        {
+          "name": "Mark all as read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/parties/{{partyId}}/notifications/read-all"
+          }
+        }
+      ]
+    }
+  ]
+}
